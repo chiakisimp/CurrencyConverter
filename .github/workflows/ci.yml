@@ -39,7 +39,7 @@ jobs:
         run: dotnet restore CurrencyConverter.slnx
 
       - name: Build solution
-        run: dotnet build CurrencyConverter.slnx --configuration Release --no-restore
+        run: dotnet build CurrencyConverter.slnx --configuration Release --no-restore -p:PublishReadyToRun=false
 
       - name: Run unit tests
         run: dotnet test CurrencyConverter.Tests/CurrencyConverter.Tests.csproj --configuration Release --no-build --logger "console;verbosity=normal"
