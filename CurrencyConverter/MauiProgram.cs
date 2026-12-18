@@ -22,6 +22,7 @@ namespace CurrencyConverter
                 return new CurrencyApiClient(httpClient);
             });
 
+            builder.Services.AddSingleton<IAppStateStore, JsonAppStateStore>();
             builder.Services.AddSingleton<MainViewModel>();
             builder.Services.AddSingleton<MainPage>();
 

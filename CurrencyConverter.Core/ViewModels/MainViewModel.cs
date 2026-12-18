@@ -10,6 +10,8 @@ public partial class MainViewModel : ObservableObject
 {
     private readonly ICurrencyApiClient _apiClient;
     private bool _isUpdating;
+    private readonly IAppStateStore _stateStore;
+    private bool _isRestoring = true;
 
     [ObservableProperty]
     private ObservableCollection<Currency> currencies = new();
@@ -35,34 +37,88 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private string errorMessage = string.Empty;
 
-    public MainViewModel(ICurrencyApiClient apiClient)
+    public MainViewModel(
+    ICurrencyApiClient apiClient,
+    IAppStateStore stateStore)
     {
         _apiClient = apiClient;
+        _stateStore = stateStore;
+
+        var state = _stateStore.Load();
+
+        if (state != null)
+        {
+            SelectedDate = state.SelectedDate;
+            AmountFrom = state.AmountFrom;
+            AmountTo = state.AmountTo;
+            FoundDate = state.FoundDate;
+
+            foreach (var currency in state.Currencies)
+                Currencies.Add(currency);
+
+            SelectedCurrencyFrom =
+                Currencies.FirstOrDefault(
+                    x => x.CharCode == state.SelectedCurrencyFromCode);
+
+            SelectedCurrencyTo =
+                Currencies.FirstOrDefault(
+                    x => x.CharCode == state.SelectedCurrencyToCode);
+        }
+
+        _isRestoring = false;
     }
 
     partial void OnSelectedDateChanged(DateTime value)
     {
+        if (_isRestoring)
+            return;
+
+        SaveState();
         LoadRatesCommand.Execute(null);
     }
 
     partial void OnSelectedCurrencyFromChanged(Currency? value)
     {
-        ConvertFromTo();
+        if (!_isRestoring)
+        {
+            ConvertFromTo();
+
+            if (!_isUpdating)
+                SaveState();
+        }
     }
 
     partial void OnSelectedCurrencyToChanged(Currency? value)
     {
-        ConvertFromTo();
+        if (!_isRestoring)
+        {
+            ConvertFromTo();
+
+            if (!_isUpdating)
+                SaveState();
+        }
     }
 
     partial void OnAmountFromChanged(decimal value)
     {
-        ConvertFromTo();
+        if (!_isRestoring)
+        {
+            ConvertFromTo();
+
+            if (!_isUpdating)
+                SaveState();
+        }
     }
 
     partial void OnAmountToChanged(decimal value)
     {
-        ConvertToFrom();
+        if (!_isRestoring)
+        {
+            ConvertToFrom();
+
+            if (!_isUpdating)
+                SaveState();
+        }
     }
 
     [RelayCommand]
@@ -108,6 +164,7 @@ public partial class MainViewModel : ObservableObject
             FoundDate = $"Курс на {result.Date:dd.MM.yyyy}";
 
             ConvertFromTo();
+            SaveState();
         }
         catch (Exception ex)
         {
@@ -161,5 +218,30 @@ public partial class MainViewModel : ObservableObject
         {
             _isUpdating = false;
         }
+    }
+
+    private void SaveState()
+    {
+        if (_isRestoring)
+            return;
+
+        var state = new AppState
+        {
+            SelectedDate = SelectedDate,
+            AmountFrom = AmountFrom,
+            AmountTo = AmountTo,
+
+            SelectedCurrencyFromCode =
+                SelectedCurrencyFrom?.CharCode,
+
+            SelectedCurrencyToCode =
+                SelectedCurrencyTo?.CharCode,
+
+            FoundDate = FoundDate,
+
+            Currencies = Currencies.ToList()
+        };
+
+        _stateStore.Save(state);
     }
 }
