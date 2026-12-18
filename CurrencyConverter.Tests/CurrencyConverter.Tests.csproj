@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\CurrencyConverter.Core\CurrencyConverter.Core.csproj" />
+	  <ProjectReference Include="..\CurrencyConverter.API\CurrencyConverter.API.csproj" />
   </ItemGroup>
 
   <ItemGroup>
