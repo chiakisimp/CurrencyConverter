@@ -1,0 +1,11 @@
+@CurrencyConverter.API_HostAddress = http://localhost:5065
+
+GET {{CurrencyConverter.API_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
+
+GET {{CurrencyConverter.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

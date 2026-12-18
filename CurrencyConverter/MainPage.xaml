@@ -1,0 +1,90 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="CurrencyConverter.MainPage"
+    Title="Конвертер валют"
+    BackgroundColor="White">
+
+    <ScrollView>
+        <VerticalStackLayout
+            Padding="20"
+            Spacing="20">
+
+            <Label
+                Text="Конвертер валют"
+                FontSize="30"
+                FontAttributes="Bold"
+                TextColor="Black"
+                HorizontalOptions="Center"/>
+
+            <Label
+                Text="Выберите дату:"
+                FontSize="16"
+                TextColor="Black"/>
+
+            <DatePicker
+                Date="{Binding SelectedDate}"
+                Format="dd.MM.yyyy"
+                TextColor="Black"/>
+
+            <Label
+                Text="{Binding FoundDate}"
+                FontSize="14"
+                TextColor="Gray"
+                HorizontalOptions="Center"/>
+
+            <Label
+                Text="Первая валюта"
+                FontSize="16"
+                TextColor="Black"/>
+
+            <Picker
+                Title="Выберите валюту"
+                ItemsSource="{Binding Currencies}"
+                ItemDisplayBinding="{Binding DisplayName}"
+                SelectedItem="{Binding SelectedCurrencyFrom}"
+                TextColor="Black"/>
+
+            <Entry
+                Text="{Binding AmountFrom, Mode=TwoWay}"
+                Keyboard="Numeric"
+                FontSize="22"
+                Placeholder="Введите сумму"
+                TextColor="Black"/>
+
+            <Label
+                Text="Вторая валюта"
+                FontSize="16"
+                TextColor="Black"/>
+
+            <Picker
+                Title="Выберите валюту"
+                ItemsSource="{Binding Currencies}"
+                ItemDisplayBinding="{Binding DisplayName}"
+                SelectedItem="{Binding SelectedCurrencyTo}"
+                TextColor="Black"/>
+
+            <Entry
+                Text="{Binding AmountTo, Mode=TwoWay}"
+                Keyboard="Numeric"
+                FontSize="22"
+                Placeholder="Результат"
+                TextColor="Black"/>
+
+            <Label
+                Text="{Binding ErrorMessage}"
+                TextColor="Red"
+                FontSize="14"/>
+
+            <Button
+                Text="Обновить курсы"
+                Command="{Binding LoadRatesCommand}"
+                BackgroundColor="#2563EB"
+                TextColor="White"
+                CornerRadius="10"/>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>
